@@ -7,10 +7,10 @@ const COL=['#FF5C5C','#FFC233','#3D8BFD','#2FD1A0'],FONT='"Trebuchet MS",Verdana
 let sc=1,ox=0,oy=0;
 function fit(){const d=window.devicePixelRatio||1,w=innerWidth,h=innerHeight;cv.width=w*d;cv.height=h*d;sc=Math.min(w/W,h/H)*d;ox=(cv.width-W*sc)/2;oy=(cv.height-H*sc)/2}
 addEventListener('resize',fit);fit();
-const sdk=()=>window.CrazyGames&&window.CrazyGames.SDK;let sdkOk=false;
-try{Promise.resolve(sdk().init()).then(()=>{sdkOk=true}).catch(()=>{})}catch(e){}
-const gp=s=>{try{sdkOk&&sdk().game[s?'gameplayStart':'gameplayStop']()}catch(e){}};
-let save={u:1,s:[],b:[]};try{const j=localStorage.getItem('swy');if(j)save=JSON.parse(j)}catch(e){}
+const sdk=()=>window.CrazyGames&&window.CrazyGames.SDK;let sdkOk=false,gpWanted=false,gpSent=false;
+try{Promise.resolve(sdk().init()).then(()=>{sdkOk=true;gp(gpWanted)}).catch(()=>{})}catch(e){}
+const gp=s=>{gpWanted=s;if(!sdkOk||gpSent===s)return;try{sdk().game[s?'gameplayStart':'gameplayStop']();gpSent=s}catch(e){}};
+let save={u:1,s:[],b:[]};try{const j=localStorage.getItem('swy');if(j){const v=JSON.parse(j);if(v&&typeof v==='object'&&!Array.isArray(v)){const u=Number.isInteger(v.u)&&v.u>=1&&v.u<=NST?v.u:1,s=Array.isArray(v.s)?v.s:[],b=Array.isArray(v.b)?v.b:[];save={u,s:s.map(x=>Number.isInteger(x)&&x>=0&&x<=3?x:0),b:b.map(x=>typeof x==='number'&&Number.isFinite(x)&&x>0?x:0)}}}}catch(e){}
 const store=()=>{try{localStorage.setItem('swy',JSON.stringify(save))}catch(e){}};
 let ac,mute=0;const PEN=[0,2,4,7,9];
 function audio(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(ac&&ac.state==='suspended')ac.resume()}
@@ -98,11 +98,11 @@ g.restore()}
 function ad(type,done){const a=adOk();if(!a){done(0);return}try{a.requestAd(type,{adStarted:()=>{mute=1;gp(false)},adFinished:()=>{mute=0;done(1)},adError:()=>{mute=0;done(0)}})}catch(e){mute=0;done(0)}}
 function tap(x,y){audio();
 if(mode==='title')start(Math.min(save.u,NST));
-else if(mode==='play'){let b=null,d=1e9;nodes.forEach(N=>{if(!N.k)return;const q=Math.hypot(N.x-x,N.y-y);if(q<d){d=q;b=N}});if(b){b.s^=1;b.flip=.25;st.hint=false;tone(520,.06,'square',.05);vib(5)}}
+else if(mode==='play'){let b=null,d=1e9;nodes.forEach(N=>{if(!N.k)return;const q=Math.hypot(N.x-x,N.y-y);if(q<d){d=q;b=N}});if(b&&d<=40){b.s^=1;b.flip=.25;st.hint=false;tone(520,.06,'square',.05);vib(5)}}
 else if(mode==='clear'&&mt>.5){if(st.n>=NST){toTitle();return}const n=st.n+1;if(st.n%3===0)ad('midgame',()=>start(n));else start(n)}
 else if(mode==='fail'&&mt>.5){if(adOk()&&y>430&&y<510)ad('rewarded',ok=>{if(ok){st.lives=2;items=[];mode='play';gp(true)}});else start(st.n)}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;tap(((e.clientX-r.left)*d-ox)/sc,((e.clientY-r.top)*d-oy)/sc)});
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(mode==='play'){const N=nodes.find(n=>n.k);N.s^=1}else tap(0,0)}});
+addEventListener('keydown',e=>{if(mode==='play'&&e.code>='Digit1'&&e.code<='Digit3'){const N=nodes.filter(n=>n.k)[Number(e.code.slice(-1))-1];if(N){e.preventDefault();N.s^=1;N.flip=.25;st.hint=false;tone(520,.06,'square',.05);vib(5)}return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(mode==='play'){const N=nodes.find(n=>n.k);N.s^=1}else tap(0,0)}});
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 toTitle();let last=performance.now();
 (function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;upd(dt);draw();requestAnimationFrame(loop)})(last);
