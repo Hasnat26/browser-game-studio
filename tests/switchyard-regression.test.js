@@ -11,15 +11,16 @@ const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(scriptMatch, 'game inline script exists');
 const script = scriptMatch[1];
 
-function boot(savedValue, initPromise) {
+function boot(savedValue, initPromise, adAvailable = false) {
   const listeners = {};
   const canvasListeners = {};
   const events = [];
+  const rect = { left: 0, top: 0, width: 360, height: 640 };
   const canvas = {
     width: 0,
     height: 0,
     getContext: () => new Proxy({}, { get: (_, key) => key === 'createLinearGradient' || key === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {} }),
-    getBoundingClientRect: () => ({ left: 0, top: 0 }),
+    getBoundingClientRect: () => rect,
     addEventListener: (name, fn) => { canvasListeners[name] = fn; }
   };
   const document = {
@@ -40,7 +41,7 @@ function boot(savedValue, initPromise) {
     requestAnimationFrame() {},
     setTimeout() {},
     addEventListener: (name, fn) => { listeners[name] = fn; },
-    CrazyGames: { SDK: { init: () => initPromise, game: {
+    CrazyGames: { SDK: { init: () => initPromise, ad: adAvailable ? { requestAd() { throw new Error('Retry must not request an ad'); } } : undefined, game: {
       gameplayStart: () => events.push('start'),
       gameplayStop: () => events.push('stop')
     } } }
@@ -52,6 +53,21 @@ function boot(savedValue, initPromise) {
     context, events, listeners, canvasListeners,
     key(code) { listeners.keydown({ code, preventDefault() {} }); },
     tap(x, y) { canvasListeners.pointerdown({ preventDefault() {}, clientX: x, clientY: y }); },
+    setCanvasRect(next) {
+      Object.assign(rect, next);
+      context.innerWidth = rect.width;
+      context.innerHeight = rect.height;
+      canvas.width = rect.width * context.devicePixelRatio;
+      canvas.height = rect.height * context.devicePixelRatio;
+      listeners.resize();
+    },
+    clickLogical(x, y) {
+      const d = context.devicePixelRatio;
+      const cssX = rect.left + ((x * vm.runInContext('sc', context) + vm.runInContext('ox', context)) / d) / (vm.runInContext('cv.width', context) / rect.width);
+      const cssY = rect.top + ((y * vm.runInContext('sc', context) + vm.runInContext('oy', context)) / d) / (vm.runInContext('cv.height', context) / rect.height);
+      canvasListeners.pointerdown({ preventDefault() {}, clientX: cssX, clientY: cssY });
+      return { clientX: cssX, clientY: cssY };
+    },
     get(expression) { return vm.runInContext(expression, context); }
   };
 }
@@ -140,10 +156,39 @@ async function main() {
     assert.deepEqual(h.events, [], 'init failure is safe');
   }
   passed++;
+  // Retry the visible button through scaled canvas coordinates with SDK disabled and enabled.
+  for (const scenario of [
+    { name: 'SDK disabled', init: Promise.resolve(), ad: false },
+    { name: 'SDK enabled with rewarded ad available', init: Promise.resolve(), ad: true }
+  ]) {
+    const h = boot(undefined, scenario.init, scenario.ad);
+    h.get('start(2);st.lives=0;fail()');
+    assert.equal(h.get('mode'), 'fail');
+    assert.equal(h.get('st.lives'), 0);
+    h.get('mt=1');
+    // Browser-like click uses the visible button center and a scaled, offset canvas rect.
+    h.setCanvasRect({ left: 37, top: 19, width: 720, height: 1280 });
+    const pointer = h.clickLogical(180, 318);
+    const r = h.canvasListeners.pointerdown;
+    assert.ok(pointer.clientX > 37 && pointer.clientX < 757, `${scenario.name}: actual pointer x is over canvas`);
+    assert.equal(h.get('mode'), 'play', `${scenario.name}: retry exits fail screen`);
+    assert.equal(h.get('stage'), 2, `${scenario.name}: same stage restarts`);
+    assert.equal(h.get('st.n'), 2);
+    assert.equal(h.get('st.lives'), 3, `${scenario.name}: retry gives 3 lives`);
+    assert.equal(h.get('st.done'), 0);
+    assert.equal(h.get('st.miss'), 0);
+    assert.equal(h.get('items.length'), 0);
+    // Reward behavior remains an independent action at the ad button coordinates.
+    if (scenario.ad) {
+      h.get('fail();mt=1');
+      h.clickLogical(180, 466);
+      assert.equal(h.get('mode'), 'fail', 'rewarded-ad tap does not share Retry hitbox');
+    }
+    void r;
+  }
+  passed++;
   if (failures.length) {
-    console.error(`Switchyard regression tests failed (${passed}/7 scenarios passed): ${failures.join('; ')}`);
+    console.error(`Switchyard regression tests failed (${passed}/8 scenarios passed): ${failures.join('; ')}`);
     process.exitCode = 1;
-  } else console.log(`Switchyard regression tests passed (${passed}/7 scenarios).`);
+  } else console.log(`Switchyard regression tests passed (${passed}/8 scenarios).`);
 }
-
-main().catch(error => { console.error(error); process.exitCode = 1; });

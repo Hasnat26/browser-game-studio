@@ -100,7 +100,7 @@ function tap(x,y){audio();
 if(mode==='title')start(Math.min(save.u,NST));
 else if(mode==='play'){let b=null,d=1e9;nodes.forEach(N=>{if(!N.k)return;const q=Math.hypot(N.x-x,N.y-y);if(q<d){d=q;b=N}});if(b&&d<=40){b.s^=1;b.flip=.25;st.hint=false;tone(520,.06,'square',.05);vib(5)}}
 else if(mode==='clear'&&mt>.5){if(st.n>=NST){toTitle();return}const n=st.n+1;if(st.n%3===0)ad('midgame',()=>start(n));else start(n)}
-else if(mode==='fail'&&mt>.5){if(adOk()&&y>430&&y<510)ad('rewarded',ok=>{if(ok){st.lives=2;items=[];mode='play';gp(true)}});else start(st.n)}}
+else if(mode==='fail'&&mt>.5){if(y>=290&&y<=346)start(st.n);else if(adOk()&&y>430&&y<510)ad('rewarded',ok=>{if(ok){st.lives=2;items=[];mode='play';gp(true)}})} }
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;tap(((e.clientX-r.left)*d-ox)/sc,((e.clientY-r.top)*d-oy)/sc)});
 addEventListener('keydown',e=>{if(mode==='play'&&e.code>='Digit1'&&e.code<='Digit3'){const N=nodes.filter(n=>n.k)[Number(e.code.slice(-1))-1];if(N){e.preventDefault();N.s^=1;N.flip=.25;st.hint=false;tone(520,.06,'square',.05);vib(5)}return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(mode==='play'){const N=nodes.find(n=>n.k);N.s^=1}else tap(0,0)}});
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
