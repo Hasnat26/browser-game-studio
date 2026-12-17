@@ -11,15 +11,17 @@ const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(scriptMatch, 'game inline script exists');
 const script = scriptMatch[1];
 
-function boot(savedValue, initPromise, adAvailable = false) {
+function boot(savedValue, initPromise, adAvailable = false, sdkPresent = true) {
   const listeners = {};
   const canvasListeners = {};
   const events = [];
+  const adRequests = [];
+  const drawTexts = [];
   const rect = { left: 0, top: 0, width: 360, height: 640 };
   const canvas = {
     width: 0,
     height: 0,
-    getContext: () => new Proxy({}, { get: (_, key) => key === 'createLinearGradient' || key === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {} }),
+    getContext: () => new Proxy({}, { get: (_, key) => key === 'createLinearGradient' || key === 'createRadialGradient' ? () => ({ addColorStop() {} }) : key === 'fillText' ? text => drawTexts.push(String(text)) : () => {} }),
     getBoundingClientRect: () => rect,
     addEventListener: (name, fn) => { canvasListeners[name] = fn; }
   };
@@ -29,6 +31,7 @@ function boot(savedValue, initPromise, adAvailable = false) {
     addEventListener: (name, fn) => { listeners[`document:${name}`] = fn; }
   };
   const storage = new Map(savedValue === undefined ? [] : [['swy', savedValue]]);
+  const adApi = adAvailable === true ? { requestAd(type, callbacks) { adRequests.push({ type, callbacks }); } } : adAvailable;
   const context = {
     console,
     document,
@@ -41,33 +44,33 @@ function boot(savedValue, initPromise, adAvailable = false) {
     requestAnimationFrame() {},
     setTimeout() {},
     addEventListener: (name, fn) => { listeners[name] = fn; },
-    CrazyGames: { SDK: { init: () => initPromise, ad: adAvailable ? { requestAd() { throw new Error('Retry must not request an ad'); } } : undefined, game: {
+    CrazyGames: sdkPresent ? { SDK: { init: () => initPromise, ad: adApi || undefined, game: {
       gameplayStart: () => events.push('start'),
       gameplayStop: () => events.push('stop')
-    } } }
+    } } } : undefined
   };
   context.window = context;
   vm.createContext(context);
   vm.runInContext(script, context, { filename: gamePath });
   return {
-    context, events, listeners, canvasListeners,
+    context, events, listeners, canvasListeners, adRequests, drawTexts, storage,
     key(code) { listeners.keydown({ code, preventDefault() {} }); },
     tap(x, y) { canvasListeners.pointerdown({ preventDefault() {}, clientX: x, clientY: y }); },
-    setCanvasRect(next) {
+    setCanvasRect(next, dpr = context.devicePixelRatio) {
       Object.assign(rect, next);
+      context.devicePixelRatio = dpr;
       context.innerWidth = rect.width;
       context.innerHeight = rect.height;
-      canvas.width = rect.width * context.devicePixelRatio;
-      canvas.height = rect.height * context.devicePixelRatio;
       listeners.resize();
     },
     clickLogical(x, y) {
       const d = context.devicePixelRatio;
-      const cssX = rect.left + ((x * vm.runInContext('sc', context) + vm.runInContext('ox', context)) / d) / (vm.runInContext('cv.width', context) / rect.width);
-      const cssY = rect.top + ((y * vm.runInContext('sc', context) + vm.runInContext('oy', context)) / d) / (vm.runInContext('cv.height', context) / rect.height);
+      const cssX = rect.left + (x * vm.runInContext('sc', context) + vm.runInContext('ox', context)) / d;
+      const cssY = rect.top + (y * vm.runInContext('sc', context) + vm.runInContext('oy', context)) / d;
       canvasListeners.pointerdown({ preventDefault() {}, clientX: cssX, clientY: cssY });
       return { clientX: cssX, clientY: cssY };
     },
+    draw() { vm.runInContext('draw()', context); },
     get(expression) { return vm.runInContext(expression, context); }
   };
 }
@@ -156,21 +159,20 @@ async function main() {
     assert.deepEqual(h.events, [], 'init failure is safe');
   }
   passed++;
-  // Retry the visible button through scaled canvas coordinates with SDK disabled and enabled.
+  // Retry must respond immediately through desktop and high-DPI mobile pointer coordinates.
   for (const scenario of [
-    { name: 'SDK disabled', init: Promise.resolve(), ad: false },
-    { name: 'SDK enabled with rewarded ad available', init: Promise.resolve(), ad: true }
+    { name: 'desktop without SDK', init: Promise.resolve(), ad: false, sdk: false, rect: { left: 37, top: 19, width: 720, height: 1280 }, dpr: 1 },
+    { name: 'desktop with rewarded ad', init: Promise.resolve(), ad: true, rect: { left: 37, top: 19, width: 720, height: 1280 }, dpr: 1 },
+    { name: 'mobile with rewarded ad', init: Promise.resolve(), ad: true, rect: { left: 11, top: 23, width: 390, height: 844 }, dpr: 3 }
   ]) {
-    const h = boot(undefined, scenario.init, scenario.ad);
+    const h = boot(undefined, scenario.init, scenario.ad, scenario.sdk !== false);
     h.get('start(2);st.lives=0;fail()');
     assert.equal(h.get('mode'), 'fail');
     assert.equal(h.get('st.lives'), 0);
-    h.get('mt=1');
-    // Browser-like click uses the visible button center and a scaled, offset canvas rect.
-    h.setCanvasRect({ left: 37, top: 19, width: 720, height: 1280 });
+    h.setCanvasRect(scenario.rect, scenario.dpr);
     const pointer = h.clickLogical(180, 318);
-    const r = h.canvasListeners.pointerdown;
-    assert.ok(pointer.clientX > 37 && pointer.clientX < 757, `${scenario.name}: actual pointer x is over canvas`);
+    assert.ok(pointer.clientX > scenario.rect.left && pointer.clientX < scenario.rect.left + scenario.rect.width, `${scenario.name}: pointer x is over canvas`);
+    assert.ok(pointer.clientY > scenario.rect.top && pointer.clientY < scenario.rect.top + scenario.rect.height, `${scenario.name}: pointer y is over canvas`);
     assert.equal(h.get('mode'), 'play', `${scenario.name}: retry exits fail screen`);
     assert.equal(h.get('stage'), 2, `${scenario.name}: same stage restarts`);
     assert.equal(h.get('st.n'), 2);
@@ -178,17 +180,127 @@ async function main() {
     assert.equal(h.get('st.done'), 0);
     assert.equal(h.get('st.miss'), 0);
     assert.equal(h.get('items.length'), 0);
-    // Reward behavior remains an independent action at the ad button coordinates.
-    if (scenario.ad) {
-      h.get('fail();mt=1');
-      h.clickLogical(180, 466);
-      assert.equal(h.get('mode'), 'fail', 'rewarded-ad tap does not share Retry hitbox');
-    }
-    void r;
+  }
+  passed++;
+  // Ad availability requires an initialized SDK and a callable requestAd implementation.
+  for (const scenario of [
+    { name: 'SDK absent', ad: false, sdk: false },
+    { name: 'ad API unavailable', ad: false, sdk: true },
+    { name: 'ad API malformed', ad: {}, sdk: true }
+  ]) {
+    const h = boot(undefined, Promise.resolve(), scenario.ad, scenario.sdk);
+    await new Promise(resolve => setImmediate(resolve));
+    h.get('start(2);st.lives=0;fail()');
+    h.draw();
+    assert.equal(h.get('adOk()'), null, `${scenario.name}: unavailable ad is not exposed`);
+    assert.ok(!h.drawTexts.includes('Watch ad: +2 lives'), `${scenario.name}: rewarded offer is hidden`);
+    h.setCanvasRect({ left: 0, top: 0, width: 360, height: 640 });
+    h.clickLogical(180, 466);
+    assert.equal(h.get('mode'), 'fail', `${scenario.name}: no reward without an ad`);
+    assert.equal(h.get('st.lives'), 0);
+    assert.equal(h.adRequests.length, 0);
+  }
+  passed++;
+  // Reward success is single-shot, grants exactly two lives, and blocks retry/double requests in flight.
+  {
+    const h = boot(undefined, Promise.resolve(), true);
+    await new Promise(resolve => setImmediate(resolve));
+    h.get('start(2);st.lives=0;fail()');
+    h.draw();
+    assert.ok(h.drawTexts.includes('Watch ad: +2 lives'), 'available rewarded ad is offered');
+    h.setCanvasRect({ left: 0, top: 0, width: 360, height: 640 });
+    h.clickLogical(180, 466);
+    assert.equal(h.adRequests.length, 1);
+    assert.equal(h.adRequests[0].type, 'rewarded');
+    assert.equal(h.get('adPending'), true);
+    h.clickLogical(180, 318);
+    h.clickLogical(180, 466);
+    assert.equal(h.get('mode'), 'fail', 'retry is blocked while rewarded ad is pending');
+    assert.equal(h.adRequests.length, 1, 'a second request is blocked while pending');
+    h.adRequests[0].callbacks.adStarted();
+    assert.equal(h.get('mute'), 1);
+    h.adRequests[0].callbacks.adFinished();
+    h.adRequests[0].callbacks.adFinished();
+    assert.equal(h.get('adPending'), false);
+    assert.equal(h.get('mode'), 'play');
+    assert.equal(h.get('st.lives'), 2, 'successful ad grants exactly two additional lives');
+    assert.equal(h.get('items.length'), 0);
+  }
+  passed++;
+  // Errors/cancellations, thrown requests, and duplicate callbacks never grant lives.
+  {
+    const h = boot(undefined, Promise.resolve(), true);
+    await new Promise(resolve => setImmediate(resolve));
+    h.get('start(2);st.lives=0;fail()');
+    h.setCanvasRect({ left: 0, top: 0, width: 360, height: 640 });
+    h.clickLogical(180, 466);
+    h.adRequests[0].callbacks.adStarted();
+    h.adRequests[0].callbacks.adError(new Error('mocked cancellation or ad error'));
+    h.adRequests[0].callbacks.adFinished();
+    assert.equal(h.get('mode'), 'fail');
+    assert.equal(h.get('st.lives'), 0);
+    assert.equal(h.get('adPending'), false);
+    assert.equal(h.get('mute'), 0);
+    h.clickLogical(180, 318);
+    assert.equal(h.get('mode'), 'play', 'retry remains available after ad error');
+    const throwing = boot(undefined, Promise.resolve(), { requestAd() { throw new Error('mock request failure'); } });
+    await new Promise(resolve => setImmediate(resolve));
+    throwing.get('start(2);st.lives=0;fail()');
+    throwing.setCanvasRect({ left: 0, top: 0, width: 360, height: 640 });
+    throwing.clickLogical(180, 466);
+    assert.equal(throwing.get('mode'), 'fail');
+    assert.equal(throwing.get('st.lives'), 0);
+    assert.equal(throwing.get('adPending'), false);
+  }
+  passed++;
+  // High-DPI touch input outside the switch hit radius must not toggle the nearest switch.
+  {
+    const h = boot(undefined, Promise.resolve());
+    h.setCanvasRect({ left: 7, top: 13, width: 390, height: 844 }, 3);
+    h.clickLogical(180, 330);
+    assert.equal(h.get('mode'), 'play');
+    const initial = h.get('nodes[0].s');
+    h.clickLogical(180, 276);
+    assert.equal(h.get('nodes[0].s'), initial, 'blank touch within the nearby area is ignored');
+    h.clickLogical(180, 260);
+    assert.equal(h.get('nodes[0].s'), initial ^ 1, 'touch within the switch radius toggles it');
+  }
+  passed++;
+  // Ordinary level progression saves the unlock, and midgame-ad errors still continue once.
+  {
+    const h = boot(undefined, Promise.resolve(), true);
+    await new Promise(resolve => setImmediate(resolve));
+    h.get('start(2);clear()');
+    h.setCanvasRect({ left: 0, top: 0, width: 360, height: 640 });
+    h.clickLogical(180, 442);
+    assert.equal(h.get('stage'), 3, 'continue advances to the next stage');
+    h.get('clear()');
+    h.clickLogical(180, 442);
+    assert.equal(h.adRequests.length, 1);
+    assert.equal(h.adRequests[0].type, 'midgame');
+    h.adRequests[0].callbacks.adError(new Error('mocked midgame ad unavailable'));
+    h.adRequests[0].callbacks.adFinished();
+    assert.equal(h.get('mode'), 'play');
+    assert.equal(h.get('stage'), 4, 'midgame ad error advances without resetting the stage');
+    assert.equal(JSON.parse(h.storage.get('swy')).u, 4, 'stage unlock is persisted');
+  }
+  passed++;
+  // Completion unlocks the final stage and returns to title without restarting the completed run.
+  {
+    const h = boot(undefined, Promise.resolve());
+    h.get('start(12);st.done=st.f.goal;clear()');
+    assert.equal(h.get('mode'), 'clear');
+    assert.equal(h.get('save.u'), 12);
+    h.setCanvasRect({ left: 0, top: 0, width: 360, height: 640 });
+    h.clickLogical(180, 442);
+    assert.equal(h.get('mode'), 'title');
+    assert.equal(h.get('save.u'), 12);
   }
   passed++;
   if (failures.length) {
-    console.error(`Switchyard regression tests failed (${passed}/8 scenarios passed): ${failures.join('; ')}`);
+    console.error(`Switchyard regression tests failed (${passed}/14 scenarios passed): ${failures.join('; ')}`);
     process.exitCode = 1;
-  } else console.log(`Switchyard regression tests passed (${passed}/8 scenarios).`);
+  } else console.log(`Switchyard regression tests passed (${passed}/14 scenarios).`);
 }
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

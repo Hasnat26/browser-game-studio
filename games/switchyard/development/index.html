@@ -20,7 +20,7 @@ const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const LAY={2:[[180,230,[1,2]],[90,540],[270,540]],3:[[180,200,[1,2]],[70,540],[250,360,[3,4]],[190,540],[310,540]],4:[[180,190,[1,2]],[100,350,[3,4]],[260,350,[5,6]],[50,540],[150,540],[210,540],[310,540]]};
 const cfg=n=>({c:n<4?2:n<7?3:4,goal:8+n,sp:105+n*11,gap:Math.max(.85,1.55-.06*n)});
-let mode='title',stage=1,nodes,bc,items,parts=[],st,mt=0,shake=0,fl=[],adOk=()=>sdkOk&&sdk().ad,clk=0;
+let mode='title',stage=1,nodes,bc,items,parts=[],st,mt=0,shake=0,fl=[],adPending=false,adOk=()=>{try{const a=sdkOk&&sdk()&&sdk().ad;return a&&typeof a.requestAd==='function'?a:null}catch(e){return null}},clk=0;
 function setup(n,demo){const f=cfg(n);nodes=LAY[f.c].map(a=>({x:a[0],y:a[1],k:a[2],s:0}));const cs=shuf([0,1,2,3].slice(0,f.c));let i=0;bc={};nodes.forEach((o,j)=>{if(!o.k)bc[j]=cs[i++]});
 st={f,n,demo,sp:9,done:0,lives:3,miss:0,combo:0,time:0,hint:n===1&&!demo,fails:fl[n]||0,cs};items=[];parts=[]}
 function start(n){stage=n;setup(n,false);mode='play';mt=0;gp(true)}
@@ -92,15 +92,15 @@ if(mode==='clear'||mode==='fail'){g.fillStyle='rgba(22,35,63,.58)';g.fillRect(0,
 g.fillStyle=mode==='clear'?'#2FD1A0':'#FF5C5C';g.beginPath();g.roundRect(30,168,300,12,[28,28,0,0]);g.fill();
 if(mode==='clear'){txt('Stage '+st.n+' clear!',W/2,232,30,'#27365A');for(let i=0;i<3;i++)star(W/2-62+i*62,300+(i===1?-8:0),i===1?32:27,i<st.stars);
 txt(st.time.toFixed(1)+' s'+(st.delta?'  ·  '+st.delta.toFixed(1)+' s faster':''),W/2,364,19,'#5B6B8C');txt(st.stars<3?'No misses = 3 stars':'Perfect run',W/2,392,16,'#5B6B8C');
-btn(st.n>=NST?'You finished all stages!':'Tap to continue',60,414,240,56,'#2FD1A0','#fff',st.n>=NST?17:22)}
-else{txt('Out of lives',W/2,232,30,'#27365A');btn('Tap to retry',60,290,240,56,'#2FD1A0','#fff',24);if(adOk())btn('Watch ad: +2 lives',60,440,240,52,'#FFC233','#27365A',19)}}
+btn(adPending?'Loading ad...':st.n>=NST?'You finished all stages!':'Tap to continue',60,414,240,56,'#2FD1A0','#fff',st.n>=NST?17:22)}
+else{txt('Out of lives',W/2,232,30,'#27365A');btn('Tap to retry',60,290,240,52,'#FFC233','#27365A',19);if(adPending||adOk())btn(adPending?'Ad in progress...':'Watch ad: +2 lives',60,440,240,52,'#FFC233','#27365A',19)}}
 g.restore()}
-function ad(type,done){const a=adOk();if(!a){done(0);return}try{a.requestAd(type,{adStarted:()=>{mute=1;gp(false)},adFinished:()=>{mute=0;done(1)},adError:()=>{mute=0;done(0)}})}catch(e){mute=0;done(0)}}
-function tap(x,y){audio();
+function ad(type,done){const a=adOk();if(!a){done(0);return}if(adPending)return;adPending=true;let settled=false;const finish=ok=>{if(settled)return;settled=true;adPending=false;mute=0;done(ok)};try{a.requestAd(type,{adStarted:()=>{if(settled)return;mute=1;gp(false)},adFinished:()=>finish(1),adError:()=>finish(0)})}catch(e){if(settled)throw e;finish(0)}}
+function tap(x,y){if(adPending)return;audio();
 if(mode==='title')start(Math.min(save.u,NST));
 else if(mode==='play'){let b=null,d=1e9;nodes.forEach(N=>{if(!N.k)return;const q=Math.hypot(N.x-x,N.y-y);if(q<d){d=q;b=N}});if(b&&d<=40){b.s^=1;b.flip=.25;st.hint=false;tone(520,.06,'square',.05);vib(5)}}
-else if(mode==='clear'&&mt>.5){if(st.n>=NST){toTitle();return}const n=st.n+1;if(st.n%3===0)ad('midgame',()=>start(n));else start(n)}
-else if(mode==='fail'&&mt>.5){if(y>=290&&y<=346)start(st.n);else if(adOk()&&y>430&&y<510)ad('rewarded',ok=>{if(ok){st.lives=2;items=[];mode='play';gp(true)}})} }
+else if(mode==='clear'){if(st.n>=NST){toTitle();return}const n=st.n+1;if(st.n%3===0)ad('midgame',()=>start(n));else start(n)}
+else if(mode==='fail'){if(y>=290&&y<=342)start(st.n);else if(adOk()&&y>430&&y<510){const failedRun=st;ad('rewarded',ok=>{if(ok&&mode==='fail'&&st===failedRun){st.lives+=2;items=[];mode='play';mt=0;gp(true)}})} } }
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;tap(((e.clientX-r.left)*d-ox)/sc,((e.clientY-r.top)*d-oy)/sc)});
 addEventListener('keydown',e=>{if(mode==='play'&&e.code>='Digit1'&&e.code<='Digit3'){const N=nodes.filter(n=>n.k)[Number(e.code.slice(-1))-1];if(N){e.preventDefault();N.s^=1;N.flip=.25;st.hint=false;tone(520,.06,'square',.05);vib(5)}return}if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(mode==='play'){const N=nodes.find(n=>n.k);N.s^=1}else tap(0,0)}});
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
