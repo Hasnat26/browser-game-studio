@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="610" viewBox="0 0 1200 610" role="img" aria-labelledby="title desc">
+<title id="title">Browser Game Studio — Neon Arcade</title><desc id="desc">Neon purple and cyan gaming studio promotional banner with railway tracks and arcade statistics.</desc>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07091c"/><stop offset=".52" stop-color="#17113b"/><stop offset="1" stop-color="#041c35"/></linearGradient>
+<linearGradient id="neon"><stop stop-color="#eb4dff"/><stop offset=".55" stop-color="#8265ff"/><stop offset="1" stop-color="#00e5ff"/></linearGradient>
+<linearGradient id="card" x2="0" y2="1"><stop stop-color="#1e2050"/><stop offset="1" stop-color="#0a1733"/></linearGradient>
+<filter id="glow" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+<pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#6385f7" stroke-opacity=".1"/></pattern>
+</defs>
+<rect width="1200" height="610" rx="18" fill="url(#bg)"/><rect width="1200" height="610" fill="url(#grid)"/>
+<path d="M0 160L260 0M930 0L1200 260M0 440L170 610M1010 610L1200 420" stroke="url(#neon)" stroke-width="8" opacity=".38" filter="url(#glow)"/>
+<g fill="none" stroke="url(#neon)" stroke-width="3" opacity=".75"><path d="M0 160L260 0M930 0L1200 260M0 440L170 610M1010 610L1200 420"/></g>
+<g transform="translate(600 80)" fill="none" stroke="url(#neon)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M-74 0C-82-18-62-34-46-32L46-32C62-34 82-18 74 0L58 20C52 27 40 22 32 14L-32 14C-40 22-52 27-58 20Z"/><path d="M-40-18V-2M-48-10H-32"/><circle cx="36" cy="-16" r="3"/><circle cx="49" cy="-7" r="3"/></g>
+<g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle">
+<text x="600" y="184" fill="#d7efff" font-size="68" font-weight="900" letter-spacing="3">BROWSER GAME STUDIO</text>
+<text x="600" y="235" fill="#efb6ff" font-size="26" font-weight="800" letter-spacing="8">PLAY. EXPLORE. MASTER.</text>
+<text x="600" y="279" fill="#c9d5f2" font-size="20">Fast-paced HTML5 arcade games, built for desktop and mobile.</text>
+</g>
+<g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle">
+<rect x="115" y="316" width="290" height="124" rx="18" fill="url(#card)" stroke="#d657ff" stroke-width="3"/>
+<rect x="455" y="316" width="290" height="124" rx="18" fill="url(#card)" stroke="#00dfff" stroke-width="3"/>
+<rect x="795" y="316" width="290" height="124" rx="18" fill="url(#card)" stroke="#d657ff" stroke-width="3"/>
+<text x="260" y="377" fill="#ffffff" font-size="42" font-weight="800">12</text><text x="260" y="412" fill="#bcd4ff" font-size="22">STAGES</text>
+<text x="600" y="377" fill="#ffffff" font-size="42" font-weight="800">HTML5</text><text x="600" y="412" fill="#bcd4ff" font-size="22">ENGINE</text>
+<text x="940" y="377" fill="#ffffff" font-size="42" font-weight="800">FREE</text><text x="940" y="412" fill="#bcd4ff" font-size="22">TO PLAY</text>
+</g>
+<path d="M0 565H1200" stroke="#8c5cff" stroke-width="3" opacity=".45"/>
+<g fill="none" stroke="#00dfff" stroke-width="4" opacity=".45"><path d="M0 520Q230 470 390 520T790 520T1200 520"/><path d="M0 546Q230 496 390 546T790 546T1200 546"/></g>
+<g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle">
+<text x="600" y="495" fill="#f5eaff" font-size="27" font-weight="800" letter-spacing="3">FEATURED GAME: SWITCHYARD</text>
+<text x="600" y="582" fill="#c7d8f3" font-size="19">Enjoy the project? Support the studio with a GitHub Star ★</text>
+</g>
+</svg>
