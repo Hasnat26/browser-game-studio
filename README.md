@@ -2,6 +2,18 @@
 
 Browser Game Studio is a workspace for developing and testing lightweight HTML5 games for desktop and mobile.
 
+## Quickstart
+
+Clone the repository and serve the development build locally. No package installation is required.
+
+```sh
+git clone https://github.com/Hasnat26/browser-game-studio.git
+cd browser-game-studio
+python -m http.server 8000
+```
+
+Open [Switchyard](http://localhost:8000/games/switchyard/development/index.html) in your browser. Repository access is required while the project is private.
+
 ## Featured game
 
 ### Switchyard
@@ -28,21 +40,17 @@ The game runs in the browser. JavaScript manages state and input, Canvas renders
 | Node.js | Regression testing |
 | Python | Optional local HTTP server |
 
-## Run locally
+## Run tests
 
-From the repository root, start a local server and open the development build in a browser.
-
-```sh
-python -m http.server 8000
-```
-
-Open `http://localhost:8000/games/switchyard/development/index.html`.
-
-Run the regression suite with Node.js.
+With Node.js installed, run the regression suite from the repository root.
 
 ```sh
 node tests/switchyard-regression.test.js
 ```
+
+The GitHub Actions workflow runs this suite on public repositories. Private repositories use the local command to avoid hosted runner minutes.
+
+The suite covers input, saved progress, SDK lifecycle and retry behavior. Device testing is still needed for mobile browser behavior.
 
 ## Project documentation
 
