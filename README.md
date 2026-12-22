@@ -6,6 +6,26 @@
 
 Browser Game Studio is a private workspace for designing, testing and preserving lightweight browser games for desktop and mobile.
 
+## Technology stack
+
+![HTML5](docs/assets/tech/html5.svg) ![CSS3](docs/assets/tech/css3.svg) ![JavaScript](docs/assets/tech/javascript.svg) ![Canvas](docs/assets/tech/canvas.svg) ![Node.js](docs/assets/tech/nodejs.svg) ![Python](docs/assets/tech/python.svg)
+
+HTML, CSS and JavaScript run the game in the browser. Canvas renders the scene. Node.js runs the regression harness. Python is an optional local HTTP server for testing.
+
+## System architecture
+
+![Browser runtime and test architecture](docs/assets/architecture.svg)
+
+The Switchyard development build bundles markup, styles and game logic in one HTML file. Browser APIs provide rendering, audio and local storage. CrazyGames SDK integration is available in the publisher environment. The Node.js test harness runs separately.
+
+## Switchyard media
+
+Actual Canvas renders from the development build, captured with a local off-screen renderer.
+
+| Title screen | Stage 1 | Stage 4 |
+| --- | --- | --- |
+| ![Switchyard title](docs/assets/media/switchyard-title.webp) | ![Switchyard stage 1](docs/assets/media/switchyard-stage-1.webp) | ![Switchyard stage 4](docs/assets/media/switchyard-stage-4.webp) |
+
 ## Studio overview
 
 | Area | Current focus |
