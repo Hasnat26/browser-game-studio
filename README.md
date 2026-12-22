@@ -1,6 +1,6 @@
 <div align="center">
 
-![Browser Game Studio — arcade-inspired header](docs/assets/studio-header.svg)
+![Browser Game Studio — neon arcade promotional banner](docs/assets/neon-arcade-banner.svg)
 
 # 🎮 BROWSER GAME STUDIO
 
@@ -26,7 +26,15 @@ A growing collection of lightweight, browser-native HTML5 games — built for qu
 
 Guide traffic through a branching railway network, switch routes at the right moment, and progress through **12 stages**. Switchyard is our first playable game under active development.
 
+**Real in-game screenshots — captured from the Switchyard development build:**
+
 ![Switchyard title screen and gameplay gallery](docs/assets/media/switchyard-gallery.webp)
+
+| Stage 1 | Stage 4 |
+| :---: | :---: |
+| ![Real Switchyard Stage 1 screenshot](docs/assets/media/switchyard-stage-1.webp) | ![Real Switchyard Stage 4 screenshot](docs/assets/media/switchyard-stage-4.webp) |
+
+*The neon header is promotional artwork; the screenshots above show actual game visuals.*
 
 | 🎯 The challenge | 🕹️ How to play | 📱 Where to play |
 | --- | --- | --- |
