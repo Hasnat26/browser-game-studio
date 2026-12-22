@@ -1,24 +1,48 @@
 # Browser Game Studio
 
-A solo, free-first project for building original HTML5 browser games and publishing them on web-game platforms.
+![Browser Game Studio — obsidian and crimson studio identity](docs/assets/studio-header.svg)
 
-## Start here
+**Original HTML5 browser games · Solo development · Free-first tools**
 
-1. Read [`AI_START_HERE.md`](AI_START_HERE.md) when onboarding a new AI assistant.
-2. Read [`MASTER_BLUEPRINT.md`](MASTER_BLUEPRINT.md) for the complete project rules and strategy.
-3. Check [`ROADMAP.md`](ROADMAP.md) for current phase and next milestones.
-4. Review [`CHANGELOG.md`](CHANGELOG.md) and [`docs/DECISION_LOG.md`](docs/DECISION_LOG.md) for project history.
+Browser Game Studio is a private workspace for designing, testing and preserving lightweight browser games for desktop and mobile.
 
-## Project principles
+## Studio overview
 
-- Browser-first; no native app/Play Store work initially.
-- HTML5, CSS, Vanilla JavaScript; Canvas where appropriate.
-- Free tools and services first.
-- Original gameplay and properly licensed assets.
-- Preserve submitted releases; never overwrite them.
-- Verify current publisher requirements before implementation or submission.
-- No guaranteed revenue assumptions.
+| Area | Current focus |
+| --- | --- |
+| Active game | [Switchyard](games/switchyard/GAME_STATUS.md) |
+| Development | Separate working copy and regression tests |
+| Publisher | CrazyGames review declined the original submission; a revised build needs quality review |
+| Distribution options | Poki and itch.io remain under consideration |
+| Budget | Free-first, with owner approval for paid services |
 
-## Repository layout
+## Project navigation
 
-See `MASTER_BLUEPRINT.md` for the full proposed structure. This repository is private and user-controlled.
+| Document | Purpose |
+| --- | --- |
+| [AI_START_HERE.md](AI_START_HERE.md) | Assistant onboarding and project rules |
+| [MASTER_BLUEPRINT.md](MASTER_BLUEPRINT.md) | Strategy and production standards |
+| [ROADMAP.md](ROADMAP.md) | Milestones and next actions |
+| [CHANGELOG.md](CHANGELOG.md) | Recorded project changes |
+| [Decision log](docs/DECISION_LOG.md) | Decisions and rationale |
+| [AGENTS.md](AGENTS.md) | Development instructions |
+
+## Production workflow
+
+Idea → Design → Prototype → Development → QA → Release package → Publisher review
+
+## Studio principles
+
+- Use HTML5, CSS and vanilla JavaScript, with Canvas where appropriate.
+- Preserve every submitted release and develop changes in a separate working copy.
+- Verify asset rights and publisher requirements before release.
+- Test desktop and mobile behavior and record the evidence.
+- Treat publisher acceptance and revenue as uncertain.
+
+## Switchyard release readiness
+
+The latest development changes include retry and input fixes. The last recorded regression report passed 8 of 8 scenarios. Real-device verification and a broader quality review remain open before another submission.
+
+## Visual identity
+
+The studio uses an original obsidian, gunmetal and crimson palette inspired by the ULTRON design direction. The header is a local SVG and needs no external fonts or services.
