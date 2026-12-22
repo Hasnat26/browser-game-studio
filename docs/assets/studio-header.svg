@@ -1,28 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-labelledby="title desc">
   <title id="title">Browser Game Studio</title>
-  <desc id="desc">Obsidian studio header with a crimson geometric emblem and the words Browser Game Studio.</desc>
+  <desc id="desc">A restrained charcoal header with a crimson studio emblem and abstract railway lines.</desc>
   <defs>
-    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080B10"/><stop offset="1" stop-color="#151C26"/></linearGradient>
-    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#283442" stroke-width="1"/></pattern>
+    <linearGradient id="surface" x2="1" y2="1"><stop stop-color="#10151D"/><stop offset="1" stop-color="#202833"/></linearGradient>
   </defs>
-  <rect width="1200" height="300" rx="16" fill="url(#bg)"/>
-  <rect width="1200" height="300" rx="16" fill="url(#grid)" opacity=".48"/>
-  <path d="M0 276H1200" stroke="#283442" stroke-width="2"/>
-  <path d="M0 276H370" stroke="#FF304C" stroke-width="3"/>
-  <g fill="none" stroke="#283442" stroke-width="2">
-    <path d="M880 35H1060L1135 110V230H1000"/>
-    <path d="M925 55H1045L1110 120V210H1020"/>
-    <path d="M970 75H1030L1085 130V190H1040"/>
+  <rect width="1200" height="260" rx="12" fill="url(#surface)"/>
+  <g fill="none" stroke="#344151" stroke-width="2" opacity=".75">
+    <path d="M780 260L930 110H1200"/><path d="M801 260L938 122H1200"/>
+    <path d="M840 260L966 134H1200"/><path d="M874 260L993 141H1200"/>
+    <path d="M954 0V70L1010 110"/><path d="M969 0V63L1020 98"/>
+    <path d="M984 0V56L1030 87H1200"/>
   </g>
-  <g transform="translate(145 143)">
-    <path d="M0 -91L79 -46V46L0 91L-79 46V-46Z" fill="#10151D" stroke="#FF304C" stroke-width="3"/>
-    <path d="M0 -68L59 -34V34L0 68L-59 34V-34Z" fill="none" stroke="#283442" stroke-width="3"/>
-    <path d="M-36 21L0 -35L36 21L0 42Z" fill="#FF304C"/>
-    <path d="M-19 17L0 -12L19 17L0 29Z" fill="#080B10"/>
+  <g transform="translate(91 129)" fill="none">
+    <path d="M0 -44L38 -22V22L0 44L-38 22V-22Z" stroke="#FF304C" stroke-width="2.5"/>
+    <path d="M-20 14L0 -20L20 14L0 24Z" fill="#FF304C"/>
+    <path d="M-9 11L0 -5L9 11L0 16Z" fill="#10151D"/>
   </g>
   <g font-family="Segoe UI,Arial,sans-serif">
-    <text x="270" y="88" font-size="17" font-weight="700" letter-spacing="4" fill="#FF304C">STUDIO / 01</text>
-    <text x="267" y="153" font-size="52" font-weight="700" fill="#E4EAF2">Browser Game Studio</text>
-    <text x="270" y="196" font-size="22" fill="#8996A6">HTML5 GAME DEVELOPMENT</text>
+    <text x="155" y="126" font-size="46" font-weight="700" letter-spacing="-1" fill="#E4EAF2">Browser Game Studio</text>
+    <text x="158" y="163" font-size="20" fill="#A5B1BF">HTML5 game development workspace</text>
   </g>
+  <path d="M0 249H1200" stroke="#344151" stroke-width="2"/>
+  <path d="M0 249H210" stroke="#FF304C" stroke-width="3"/>
 </svg>
