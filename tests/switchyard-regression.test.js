@@ -192,3 +192,5 @@ async function main() {
     process.exitCode = 1;
   } else console.log(`Switchyard regression tests passed (${passed}/8 scenarios).`);
 }
+
+main().catch(e => { console.error(e); process.exitCode = 1; });
